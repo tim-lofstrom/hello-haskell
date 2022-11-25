@@ -4,38 +4,37 @@ import Data.Maybe (fromMaybe)
 import GHC.IO.Handle (hSetBuffering)
 import System.IO
 
-type State = Map [Char] [Char]
+type State = (Int, Map [Char] [Char])
 
 prompt :: [Char]
 prompt = "phonebook>"
+
+initialState :: State
+initialState = (0, Map.empty)
 
 myPrint :: Maybe String -> IO ()
 myPrint (Just x) = putStrLn x
 myPrint Nothing = pure ()
 
 perform :: String -> [String] -> State -> IO State
-perform "add" (name : number : _) state = pure (insert name number state)
-perform "lookup" (name : _) state = do myPrint (Map.lookup name state); pure state
+perform "add" (name : number : _) (code, state) = pure (0, insert name number state)
+perform "lookup" (name : _) (code, state) = do myPrint (Map.lookup name state); pure (0, state)
+perform "exit" [] (code, state) = pure (-1, state)
+perform _ [] state = pure state
 perform _ args state = do putStrLn "No such command!"; pure state
 
-process :: State -> [String] -> IO State
-process state (command : args) = perform command args state
-process state [] = pure state
-
 program :: State -> IO State
-program state = do
+program (-1, state) = do putStrLn "Godbye!"; pure (-1, state)
+program (code, state) = do
   putStr prompt
   line <- getLine
-  if line == "exit"
-    then do
-      putStrLn "Godbye!"
-      pure state
-    else do
-      newState <- process state (words line)
+  let parts = words line
+      command = head parts
+      args = tail parts
+    in do
+      newState <- perform command args (0, state)
+      print newState
       program newState
-
-initialState :: State
-initialState = Map.empty
 
 main :: IO ()
 main = do
