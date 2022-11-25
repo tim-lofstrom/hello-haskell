@@ -1,15 +1,19 @@
 import Data.Map
 import qualified Data.Map as Map
+import GHC.IO.Handle (hSetBuffering)
+import System.IO
 
 prompt = "phonebook>"
 
+myPrint :: Show a => Maybe a -> IO ()
+myPrint (Just x) = print x
+myPrint n = print n
+
 perform :: String -> [String] -> State -> IO State
 perform "add" (name : number : _) state = pure (insert name number state)
-perform "lookup" (name : _) state = do
-  print (show state)
-  pure state
+perform "lookup" (name : _) state = do myPrint (Map.lookup name state); pure state
 perform _ args state = do
-  print "No such command!"
+  putStrLn "No such command!"
   pure state
 
 process :: State -> [String] -> IO State
@@ -24,7 +28,7 @@ program state = do
   line <- getLine
   if line == "exit"
     then do
-      print "Godbye!"
+      putStrLn "Godbye!"
       pure state
     else do
       newState <- process state (words line)
@@ -35,5 +39,6 @@ initialState = Map.empty
 
 main :: IO ()
 main = do
+  hSetBuffering stdin LineBuffering
   program initialState
   pure ()
