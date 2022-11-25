@@ -4,8 +4,12 @@ import Data.Maybe (fromMaybe)
 import GHC.IO.Handle (hSetBuffering)
 import System.IO
 
+type State = Map [Char] [Char]
+
+prompt :: [Char]
 prompt = "phonebook>"
 
+myPrint :: Maybe String -> IO ()
 myPrint (Just x) = putStrLn x
 myPrint Nothing = pure ()
 
@@ -17,8 +21,6 @@ perform _ args state = do putStrLn "No such command!"; pure state
 process :: State -> [String] -> IO State
 process state (command : args) = perform command args state
 process state [] = pure state
-
-type State = Map [Char] [Char]
 
 program :: State -> IO State
 program state = do
