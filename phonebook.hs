@@ -6,7 +6,7 @@ import System.IO
 
 type State = (Code, Map [Char] [Char])
 
-data Code = Ok | Terminate deriving (Show)
+data Code = Ok | Terminate String | InvalidInput String deriving (Show)
 
 data Command = Add | Change | Lookup | Alias | Exit | InvalidCommand | NoCommand
 
@@ -36,9 +36,9 @@ perform Add _ (code, state) = do help Add; pure (Ok, state)
 perform Change _ (code, state) = do help Add; pure (Ok, state)
 perform Lookup _ (code, state) = do help Lookup; pure (Ok, state)
 perform Alias _ (code, state) = do help Alias; pure (Ok, state)
-perform Exit [] (code, state) = do putStrLn "Godbye!"; pure (Terminate, state)
+perform Exit [] (code, state) =  pure (Terminate "Godbye!", state)
 perform NoCommand [] state = pure state
-perform _ _ state = do putStrLn "No such command!"; pure state
+perform _ _ (code, state) = pure (InvalidInput "No such command", state)
 
 safeHead :: [a] -> Maybe a
 safeHead [] = Nothing
@@ -66,7 +66,8 @@ nextState line state = do
    in perform command args (Ok, state)
 
 program :: State -> IO State
-program (Terminate, state) = pure (Terminate, state)
+program (Terminate msg, state) = do putStrLn msg; pure (Ok, state)
+program (InvalidInput msg, state) = do putStrLn msg; program (Ok, state)
 program (code, state) = do
   putStr prompt
   line <- getLine
