@@ -1,5 +1,9 @@
+{-# OPTIONS_GHC -Wno-unrecognised-pragmas #-}
+{-# HLINT ignore "Fuse mapM_/map" #-}
 import Control.Monad
 import System.Environment
+import GHC.IO.Handle (hSetBuffering)
+import System.IO
 
 exampleMain :: IO ()
 exampleMain = do
@@ -34,7 +38,6 @@ main4 = do
   let ints = map read numbers :: [Int]
   print (sum ints)
 
-
 main5 :: IO ()
 main5 = do
   userInput <- getContents
@@ -42,15 +45,32 @@ main5 = do
 
 reverser :: IO ()
 reverser = do
-   input <- getContents
-   let reversed = reverse input
-   putStrLn reversed
+  input <- getContents
+  let reversed = reverse input
+  putStrLn reversed
 
 toInts :: String -> [Int]
 toInts = map read . lines
 
+
+
+
+
+
+
+
+
+
+
+echo :: String -> String
+echo xs = "Echo: " ++ xs
+
+mappa :: String -> [String]
+mappa line = map echo (words line)
+
 main :: IO ()
 main = do
+  hSetBuffering stdin LineBuffering
   userInput <- getContents
-  let numbers = toInts userInput
-  print (sum numbers)
+  mapM_ putStrLn $ mappa userInput
+  print "Klar"

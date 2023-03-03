@@ -1,4 +1,6 @@
 import qualified Data.Map as Map
+import Data.Maybe (fromMaybe)
+import Distribution.Simple.Utils (xargs)
 
 areaGivenDiameter :: Double -> Double
 areaGivenDiameter size = pi * (size / 2) ^ 2
@@ -32,6 +34,7 @@ costData = Map.fromList [(1, 18.0), (2, 16.0)]
 sizeData :: Map.Map Int Double
 sizeData = Map.fromList [(1, 20.0), (2, 15.0)]
 
+
 maybeMain :: Maybe String
 maybeMain = do
   size1 <- Map.lookup 1 sizeData
@@ -41,7 +44,7 @@ maybeMain = do
   let pizza1 = (size1, cost1)
   let pizza2 = (size2, cost2)
   let betterPizza = comparePizzas pizza1 pizza2
-  return (describePizza betterPizza)
+  pure (describePizza betterPizza)
 
 main :: IO ()
 main = do
